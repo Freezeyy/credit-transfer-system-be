@@ -7,8 +7,13 @@ const m = require('../middleware');
 router.get('/role', c.role.index);
 router.get('/activitylog', m.requireAdminOrUser, c.activitylog.index);
 
-router.get('/users', m.requireAdmin, c.user.index);
+router.get('/users', m.requireAdminOrUser, c.user.index);
 router.post('/user/:UserId', c.userUpdate.update);
+router.get('/appointments/mine', c.appointment.mine);
+router.post('/appointments', c.appointment.create);
+router.patch('/appointments/:id/cancel', c.appointment.cancel);
+router.get('/appointments/inbox', c.appointment.inbox);
+router.patch('/appointments/:id', c.appointment.updateStatus);
 // Let's say the route below is very sensitive and we want only authorized users to have access
 // router.get('/nationalgps', c.nationalgps.index);
 // router.post('/nationalgps', c.nationalgps.saveorupdate);

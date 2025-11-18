@@ -6,6 +6,7 @@ const chaiHttp = require('chai-http');
 const db = require('../../models');
 const server = require('../../app');
 const { admin_user } = require('./SampleData');
+const { ROLE_IDS } = require('../../constants/roles');
 
 chai.use(chaiHttp);
 chai.should();
@@ -46,7 +47,7 @@ describe('Auth Test', () => {
       password: bcrypt.hashSync('password', bcrypt.genSaltSync()),
       phone: faker.phone.phoneNumber(),
       name: faker.name.findName(),
-      RoleId: 1,
+      RoleId: ROLE_IDS.STUDENT,
     };
     const res = await chai
       .request(server)

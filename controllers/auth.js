@@ -2,32 +2,47 @@ const passport = require('passport');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const randtoken = require('rand-token');
+const m = require('../models');
+
 
 const refreshTokens = {};
 
-function login(req, res, next) {
+async function login(req, res, next) {
   passport.authenticate('login', async (err, user, info) => {
     try {
       if (err || !user) {
-        res.status(401).json({ error: 'fail to authenticate user', details: info.message });
+        res.status(401).json({ error: 'fail to authenticate user', details: info?.message });
         return;
       }
+
+      // Fetch role from DB
+      const fullUser = await m.User.findOne({
+        where: { id: user.id },
+        include: [{ model: m.Role, attributes: ['id', 'name'] }],
+      });
+
       req.login(user, { session: false }, async (error) => {
         if (error) next(error);
-        if (user.reset_token) user.update({ reset_token: null });
-        const jwt_content = { uid: user.id, email: user.email, role: 'admin' };
-        // Sign the JWT token and populate the payload with the user email and id
-        // Send back the token to the user
+        if (user.reset_token) await user.update({ reset_token: null });
+
+        const jwt_content = {
+          uid: user.id,
+          email: user.email,
+          role: fullUser.Role?.name || 'Unknown', // <--- use DB role
+        };
+
         const token = jwt.sign(jwt_content, process.env.PROJECT_JWT_SECRET, { expiresIn: 86400 });
         const refreshToken = randtoken.uid(256);
         refreshTokens[refreshToken] = user.email;
-        res.json({ token, refreshToken });
+
+        res.json({ token, refreshToken, role: jwt_content.role });
       });
     } catch (error) {
       next(error);
     }
   })(req, res, next);
 }
+
 
 function signup(req, res, next) {
   passport.authenticate('signup', { session: false }, async (err, user, info) => {

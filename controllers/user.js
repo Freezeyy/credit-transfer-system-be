@@ -2,6 +2,7 @@ const moment = require('moment');
 const jwt = require('jsonwebtoken');
 const helper = require('../helper');
 const { encoderBase64, removeTrailingSymbolFromUrl } = require('../helper');
+const { ROLE_IDS } = require('../constants/roles');
 const m = require('../models');
 const svc = require('../services');
 
@@ -10,12 +11,16 @@ async function index(req, res) {
     where, page, perpage, Sequelize, offset, order,
   } = helper.queryParameters({ req, search_columns: ['name', 'email'] });
 
-  const { verified } = req.query;
+  const { verified, roleId } = req.query;
 
   if (verified === '1') {
     where.verifiedAt = { [Sequelize.Op.ne]: null };
   } else if (verified === '0') {
     where.verifiedAt = null;
+  }
+
+  if (roleId) {
+    where.RoleId = roleId; 
   }
 
   try {
@@ -36,7 +41,7 @@ async function index(req, res) {
 
 function getDetails(req, res) {
   const id = (req.query.id) ? req.query.id : req.user.id;
-  if (req.user.RoleId === 1 || req.user.id === parseInt(id, 10)) {
+  if (req.user.RoleId === ROLE_IDS.ADMINISTRATOR || req.user.id === parseInt(id, 10)) {
     m.User.findOne({
       attributes: { exclude: ['password', 'updatedAt', 'reset_token'] },
       where: { id },

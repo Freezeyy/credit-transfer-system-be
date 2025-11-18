@@ -1,4 +1,5 @@
 const helper = require('../helper');
+const { ROLE_IDS } = require('../constants/roles');
 
 const ReqLogger = (req, res, next) => {
   const current_datetime = new Date();
@@ -18,15 +19,17 @@ const ReqLogger = (req, res, next) => {
   next();
 };
 
+const ALLOWED_USER_ROLES = new Set(Object.values(ROLE_IDS));
+
 const requireAdminOrUser = (req, res, next) => {
-  if (req.user.RoleId !== 1 && req.user.RoleId !== 2) {
+  if (!ALLOWED_USER_ROLES.has(req.user.RoleId)) {
     res.status(403).send({ error: 'access denied' });
     return;
   }
   next();
 };
 const requireAdmin = (req, res, next) => {
-  if (req.user.RoleId !== 1) {
+  if (req.user.RoleId !== ROLE_IDS.ADMINISTRATOR) {
     res.status(403).send({ error: 'access denied' });
     return;
   }
