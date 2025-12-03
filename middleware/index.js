@@ -35,9 +35,25 @@ const requireAdmin = (req, res, next) => {
   }
   next();
 };
+const requireCoordinator = (req, res, next) => {
+  if (req.user.RoleId !== ROLE_IDS.PROGRAM_COORDINATOR) {
+    res.status(403).send({ error: 'access denied' });
+    return;
+  }
+  next();
+};
+const requireCoordinatorOrAdmin = (req, res, next) => {
+  if (req.user.RoleId !== ROLE_IDS.PROGRAM_COORDINATOR && req.user.RoleId !== ROLE_IDS.ADMINISTRATOR) {
+    res.status(403).send({ error: 'access denied' });
+    return;
+  }
+  next();
+};
 
 module.exports = {
   ReqLogger,
   requireAdminOrUser,
   requireAdmin,
+  requireCoordinator,
+  requireCoordinatorOrAdmin,
 };

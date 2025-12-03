@@ -17,7 +17,33 @@ module.exports = {
       email: 'coordinator@university.edu',
       password: 'coordinator123',
       RoleId: ROLE_IDS.PROGRAM_COORDINATOR,
+      program_code: 'BIMD',
+      availability: [{
+        day: 'Monday',
+        slots: ['09:00-10:00', '14:00-15:00'],
+      }, {
+        day: 'Wednesday',
+        slots: ['10:00-12:00'],
+      }],
+    }, {
+      name: 'Madam Azlina',
+      email: 'azlina@university.edu',
+      password: 'azlina',
+      RoleId: ROLE_IDS.PROGRAM_COORDINATOR,
       program_code: 'BCRM',
+      availability: [{
+        day: 'Monday',
+        slots: ['09:00-10:00', '14:00-15:00'],
+      }, {
+        day: 'Wednesday',
+        slots: ['10:00-12:00'],
+      }],
+    }, {
+      name: 'Madam Shaharizan',
+      email: 'shaharizan@university.edu',
+      password: 'shaharizan',
+      RoleId: ROLE_IDS.PROGRAM_COORDINATOR,
+      program_code: 'BSE',
       availability: [{
         day: 'Monday',
         slots: ['09:00-10:00', '14:00-15:00'],
@@ -50,6 +76,13 @@ module.exports = {
       name: 'Fareez',
       email: 'fareez@university.edu',
       password: 'fareez',
+      RoleId: ROLE_IDS.STUDENT,
+      program_code: 'BSE',
+      availability: [],
+    }, {
+      name: 'Aqilah',
+      email: 'aqilah@university.edu',
+      password: 'qila',
       RoleId: ROLE_IDS.STUDENT,
       program_code: 'BSE',
       availability: [],

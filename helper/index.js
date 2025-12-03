@@ -1,8 +1,19 @@
+const fs = require('fs');
+const path = require('path');
 const Sequelize = require('sequelize');
 const faker = require('faker');
 
 const env = process.env.NODE_ENV || 'development';
 const config = require('../config/config')[env];
+
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const UPLOADS_DIR = path.join(PUBLIC_DIR, 'uploads');
+
+function ensureDir(dir) {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+}
 
 const getActualRequestDurationInMilliseconds = (start) => {
   const NS_PER_SEC = 1e9; //  convert to nanoseconds
@@ -76,6 +87,34 @@ function bulk_upsert(model, rows) {
   }));
 }
 
+function sanitizeFilename(filename) {
+  return filename.replace(/[^\w.-]+/g, '_');
+}
+
+function saveUploadedFile(file, subdirectory = '') {
+  if (!file) return null;
+  ensureDir(UPLOADS_DIR);
+  const destinationDir = subdirectory ? path.join(UPLOADS_DIR, subdirectory) : UPLOADS_DIR;
+  ensureDir(destinationDir);
+  const timestamp = Date.now();
+  const filename = `${timestamp}-${sanitizeFilename(file.originalname)}`;
+  const absolutePath = path.join(destinationDir, filename);
+  fs.writeFileSync(absolutePath, file.buffer);
+
+  const relativeFromPublic = path.relative(PUBLIC_DIR, absolutePath).replace(/\\/g, '/');
+  return `/${relativeFromPublic}`;
+}
+
+function parseJsonField(field) {
+  if (!field) return null;
+  if (Array.isArray(field) || typeof field === 'object') return field;
+  try {
+    return JSON.parse(field);
+  } catch (error) {
+    return null;
+  }
+}
+
 module.exports = {
   getActualRequestDurationInMilliseconds,
   encoderBase64,
@@ -84,4 +123,6 @@ module.exports = {
   queryParameters,
   getRandomImage,
   bulk_upsert,
+  saveUploadedFile,
+  parseJsonField,
 };

@@ -23,8 +23,8 @@ app.use(bodyParser.json());
 // for parsing application/xwww-
 app.use(bodyParser.urlencoded({ extended: false }));
 
-// for parsing multipart/form-data
-app.use(upload.array());
+// for parsing multipart/form-data (allow arbitrary field names)
+app.use(upload.any());
 app.use(express.static('public'));
 
 // passport

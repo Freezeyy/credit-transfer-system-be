@@ -97,9 +97,15 @@ async function mine(req, res) {
     return;
   }
 
+  const { status } = req.query;
+  const where = { StudentId: req.user.id };
+  if (status) {
+    where.status = status;
+  }
+  
   try {
     const appointments = await Appointment.findAll({
-      where: { StudentId: req.user.id },
+      where,
       include: [{ model: User, as: 'coordinator', attributes: ['id', 'name', 'email'] }],
       order: [['requestedStart', 'DESC']],
     });
